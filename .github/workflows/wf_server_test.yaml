@@ -58,6 +58,50 @@ jobs:
           docker compose up -d && wait_web_server
           docker compose exec -T runner bundle exec rspec spec/${{ matrix.target.tests }}
 
+      - name: Check Node Payment Element webhook
+        if: ${{ matrix.target.sample == 'payment-element' && inputs.server_type == 'node' }}
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.TEST_STRIPE_SECRET_KEY }}
+          STRIPE_PUBLISHABLE_KEY: ${{ secrets.TEST_STRIPE_PUBLISHABLE_KEY }}
+        run: |
+          source sample-ci/helpers.sh
+          trap 'docker compose down -v' EXIT
+          docker compose stop stripe
+
+          # Pass through the variable so Compose can omit it instead of
+          # interpolating an unset variable as an empty string.
+          cat > docker-compose.override.yml <<'YAML'
+          services:
+            web:
+              environment:
+                STRIPE_WEBHOOK_SECRET:
+          YAML
+
+          # Neither Compose's env_file nor dotenv in the server may supply it.
+          sed -i '/^[[:space:]]*STRIPE_WEBHOOK_SECRET=/d' .env
+          docker compose exec -T runner sed -i '/^[[:space:]]*STRIPE_WEBHOOK_SECRET=/d' /work/payment-element/server/node/.env
+
+          for mode in configured unset empty; do
+            case "$mode" in
+              configured) export STRIPE_WEBHOOK_SECRET="$(openssl rand -hex 32)" ;;
+              unset) unset STRIPE_WEBHOOK_SECRET ;;
+              empty) export STRIPE_WEBHOOK_SECRET='' ;;
+            esac
+            docker compose up -d --no-deps --force-recreate web
+            wait_web_server
+            tag=unconfigured
+            if [[ "$mode" == configured ]]; then tag=configured; fi
+            docker compose exec -T -e STRIPE_WEBHOOK_SECRET runner bundle exec rspec \
+              spec/payment_element_server_spec.rb --tag "node_webhook:$tag"
+            logs=$(docker compose logs --no-color web)
+            if [[ "$mode" == configured ]]; then
+              test "$(grep -Fc 'Payment captured!' <<< "$logs")" = 1
+            else
+              grep -Fq 'STRIPE_WEBHOOK_SECRET is required' <<< "$logs"
+              test "$(grep -Fc 'Payment captured!' <<< "$logs")" = 0
+            fi
+          done
+
       - name: Collect debug information
         if: ${{ failure() }}
         run: |
