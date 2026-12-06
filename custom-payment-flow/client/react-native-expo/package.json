@@ -10,7 +10,7 @@
     "wdio": "wdio"
   },
   "dependencies": {
-    "@react-navigation/native": "^6.0.7",
+    "@react-navigation/native": "^7.5.3",
     "@react-navigation/stack": "^5.14.5",
     "@stripe/stripe-react-native": "0.37.3",
     "expo": "^42.0.0",
