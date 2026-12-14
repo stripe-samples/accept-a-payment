@@ -7,32 +7,40 @@ require_once __DIR__ . '/secrets.php';
 
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $publicDir = __DIR__ . '/public';
+$publicRoot = realpath($publicDir) ?: $publicDir;
 $envStaticDir = getenv('STATIC_DIR') ?: '../../client/html';
 if ($envStaticDir[0] !== '/') {
     $staticDir = realpath(__DIR__ . '/' . $envStaticDir) ?: __DIR__ . '/' . $envStaticDir;
 } else {
-    $staticDir = $envStaticDir;
+    $staticDir = realpath($envStaticDir) ?: $envStaticDir;
 }
+$staticRoot = realpath($staticDir) ?: $staticDir;
+
+// A resolved path is allowed only when it is inside the resolved root.
+$isWithin = static function (string $base, string $path): bool {
+    $prefix = rtrim($base, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+    return $path !== '' && str_starts_with($path, $prefix);
+};
 
 // Check if it's a PHP endpoint in public/
-$phpFile = $publicDir . $uri . '.php';
-if (file_exists($phpFile)) {
+$phpFile = realpath($publicDir . $uri . '.php');
+if ($phpFile !== false && $isWithin($publicRoot, $phpFile) && !is_dir($phpFile)) {
     chdir($publicDir);
     require $phpFile;
     return true;
 }
 
 // Check for exact PHP file (e.g., /config.php)
-$phpFileDirect = $publicDir . $uri;
-if (preg_match('/\.php$/', $uri) && file_exists($phpFileDirect)) {
+$phpFileDirect = realpath($publicDir . $uri);
+if (preg_match('/\.php$/', $uri) && $phpFileDirect !== false && $isWithin($publicRoot, $phpFileDirect) && !is_dir($phpFileDirect)) {
     chdir($publicDir);
     require $phpFileDirect;
     return true;
 }
 
 // Serve static files from client/html/public/
-$staticFile = $staticDir . $uri;
-if (file_exists($staticFile) && !is_dir($staticFile)) {
+$staticFile = realpath($staticDir . $uri);
+if ($staticFile !== false && $isWithin($staticRoot, $staticFile) && !is_dir($staticFile)) {
     // Set content type based on extension
     $ext = pathinfo($staticFile, PATHINFO_EXTENSION);
     $mimeTypes = [
@@ -53,8 +61,8 @@ if (file_exists($staticFile) && !is_dir($staticFile)) {
 
 // Default: serve index.html from static dir or return 404
 if ($uri === '/') {
-    $indexFile = $staticDir . '/index.html';
-    if (file_exists($indexFile)) {
+    $indexFile = realpath($staticDir . '/index.html');
+    if ($indexFile !== false && $isWithin($staticRoot, $indexFile) && !is_dir($indexFile)) {
         header('Content-Type: text/html');
         readfile($indexFile);
         return true;
