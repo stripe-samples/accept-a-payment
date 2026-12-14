@@ -23,3 +23,46 @@ RSpec.describe "payment-element integration" do
     end
   end
 end
+
+# Other server implementations run this file too. Opt in by configuration.
+RSpec.configure do |config|
+  config.filter_run_excluding(:node_webhook) unless config.inclusion_filter[:node_webhook]
+end
+
+RSpec.describe 'Node Payment Element webhook' do
+  let(:body) { JSON.pretty_generate(type: 'payment_intent.succeeded', data: {object: {}}) }
+
+  def deliver(payload, signature = nil)
+    headers = {content_type: :json}
+    headers['Stripe-Signature'] = signature if signature
+    RestClient.post(server_url('/webhook'), payload, headers) { |response| response.code }
+  end
+
+  context 'without a signing secret', node_webhook: :unconfigured do
+    it 'rejects the event' do
+      expect(deliver(body)).to eq(400)
+    end
+  end
+
+  context 'with a signing secret', node_webhook: :configured do
+    let(:signature) do
+      timestamp = Time.now
+      signer = Stripe::Webhook::Signature
+      digest = signer.compute_signature(timestamp, body, ENV.fetch('STRIPE_WEBHOOK_SECRET'))
+      signer.generate_header(timestamp, digest)
+    end
+
+    it 'rejects missing and invalid signatures' do
+      expect(deliver(body)).to eq(400)
+      expect(deliver(body, 'invalid')).to eq(400)
+    end
+
+    it 'rejects a change to the signed bytes' do
+      expect(deliver(body + "\n", signature)).to eq(400)
+    end
+
+    it 'accepts the original signed bytes' do
+      expect(deliver(body, signature)).to eq(200)
+    end
+  end
+end

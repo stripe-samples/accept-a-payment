@@ -134,10 +134,8 @@ app.post('/webhook', async (req, res) => {
     data = event.data;
     eventType = event.type;
   } else {
-    // Webhook signing is recommended, but if the secret is not configured in `config.js`,
-    // we can retrieve the event data directly from the request body.
-    data = req.body.data;
-    eventType = req.body.type;
+    console.warn('STRIPE_WEBHOOK_SECRET is required to verify webhook events.');
+    return res.sendStatus(400);
   }
 
   if (eventType === 'payment_intent.succeeded') {
