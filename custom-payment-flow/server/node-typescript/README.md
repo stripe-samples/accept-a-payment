@@ -8,7 +8,7 @@ To find out more about usage with TypeScript, see the [stripe-node README](https
 
 You’ll need the following:
 
-- [Node.js](http://nodejs.org) >=10.0.0
+- [Node.js](http://nodejs.org) v20+
 - Stripe account to accept payments ([sign up](https://dashboard.stripe.com/register) for free).
 - [Stripe CLI](https://github.com/stripe/stripe-cli) or [ngrok](https://ngrok.com/) to tunnel webhook events to your local server.
 

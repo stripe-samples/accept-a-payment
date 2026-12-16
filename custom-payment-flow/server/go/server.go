@@ -11,9 +11,9 @@ import (
 	"os"
 
 	"github.com/joho/godotenv"
-	"github.com/stripe/stripe-go/v84"
-	"github.com/stripe/stripe-go/v84/paymentintent"
-	"github.com/stripe/stripe-go/v84/webhook"
+	"github.com/stripe/stripe-go/v87"
+	"github.com/stripe/stripe-go/v87/paymentintent"
+	"github.com/stripe/stripe-go/v87/webhook"
 )
 
 func main() {
@@ -89,9 +89,9 @@ func handleCreatePaymentIntent(w http.ResponseWriter, r *http.Request) {
 	}
 
 	params := &stripe.PaymentIntentParams{
-		Amount:             stripe.Int64(5999),
-		Currency:           stripe.String(req.Currency),
-		PaymentMethodTypes: formattedPaymentMethodType,
+		Amount:                    stripe.Int64(5999),
+		Currency:                  stripe.String(req.Currency),
+		AllowedPaymentMethodTypes: formattedPaymentMethodType,
 	}
 
   // If this is for an ACSS payment, we add payment_method_options to create

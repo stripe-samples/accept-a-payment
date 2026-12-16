@@ -11,7 +11,7 @@ import Stripe from "stripe";
 
 const calculateTax = false;
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-12-15.clover",
+  apiVersion: "2026-11-18.endive",
   appInfo: { // For sample support and debugging, not required for production:
     name: "stripe-samples/accept-a-payment",
     url: "https://github.com/stripe-samples",
@@ -101,7 +101,7 @@ app.post(
     if (calculateTax) {
       let taxCalculation = await calculate_tax(orderAmount, currency)
       params = {
-        payment_method_types: paymentMethodType === 'link' ? ['link', 'card'] : [paymentMethodType],
+        allowed_payment_method_types: paymentMethodType === 'link' ? ['link', 'card'] : [paymentMethodType],
         amount: taxCalculation.amount_total,
         currency: currency,
         metadata: { tax_calculation: taxCalculation.id }
@@ -109,7 +109,7 @@ app.post(
     }
     else {
       params = {
-        payment_method_types: paymentMethodType === 'link' ? ['link', 'card'] : [paymentMethodType],
+        allowed_payment_method_types: paymentMethodType === 'link' ? ['link', 'card'] : [paymentMethodType],
         amount: orderAmount,
         currency: currency,
       }

@@ -24,7 +24,7 @@
         <dependency>
             <groupId>com.stripe</groupId>
             <artifactId>stripe-java</artifactId>
-            <version>32.0.0</version>
+            <version>34.2.0</version>
         </dependency>
         <dependency>
             <groupId>io.github.cdimascio</groupId>

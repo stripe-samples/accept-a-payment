@@ -11,7 +11,7 @@ import (
     "path/filepath"
 
     "github.com/joho/godotenv"
-    stripe "github.com/stripe/stripe-go/v85"
+    stripe "github.com/stripe/stripe-go/v87"
 )
 
 func main() {

@@ -10,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $stripe = new \Stripe\StripeClient([
   "api_key" => $stripeSecretKey,
+  "stripe_version" => "2026-11-18.endive",
 ]);
 
 $payload = file_get_contents('php://input');

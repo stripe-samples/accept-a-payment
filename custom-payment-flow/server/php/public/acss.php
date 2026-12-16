@@ -3,7 +3,7 @@ require_once 'shared.php';
 
 try {
   $paymentIntent = $stripe->paymentIntents->create([
-    'payment_method_types' => ['acss_debit'],
+    'allowed_payment_method_types' => ['acss_debit'],
     'amount' => 1999,
     'currency' => 'usd',
     'payment_method_options' => [
@@ -44,7 +44,7 @@ try {
     <script>
       document.addEventListener('DOMContentLoaded', async () => {
         const stripe = Stripe('<?= $_ENV["STRIPE_PUBLISHABLE_KEY"]; ?>', {
-          apiVersion: '2020-08-27',
+          apiVersion: '2026-11-18.endive',
         });
 
         const paymentForm = document.querySelector('#payment-form');

@@ -61,7 +61,7 @@ app.MapPost("/create-payment-intent", async (CreatePaymentIntentRequest req, ICo
         {
             Amount = taxCalculation.AmountTotal,
             Currency = req.Currency,
-            PaymentMethodTypes = formattedPaymentMethodType,
+            AllowedPaymentMethodTypes = formattedPaymentMethodType,
             Metadata = new Dictionary<string, string>  {
                     { "tax_calculation", taxCalculation.Id }
                 }
@@ -73,7 +73,7 @@ app.MapPost("/create-payment-intent", async (CreatePaymentIntentRequest req, ICo
         {
             Amount = orderAmount,
             Currency = req.Currency,
-            PaymentMethodTypes = formattedPaymentMethodType
+            AllowedPaymentMethodTypes = formattedPaymentMethodType
         };
     }
 

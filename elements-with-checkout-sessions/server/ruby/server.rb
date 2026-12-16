@@ -9,7 +9,7 @@ Stripe.set_app_info(
   url: 'https://github.com/stripe-samples'
 )
 
-client = Stripe::StripeClient.new(ENV['STRIPE_SECRET_KEY'])
+client = Stripe::StripeClient.new(ENV['STRIPE_SECRET_KEY'], stripe_version: '2026-11-18.endive')
 
 set :static, true
 set :public_folder, File.join(File.dirname(__FILE__), ENV.fetch('STATIC_DIR', '../../client/html'))
