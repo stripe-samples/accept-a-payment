@@ -6,6 +6,7 @@ require './config_helper.rb'
 
 # Copy the .env.example in the root into a .env file in this folder
 Dotenv.load
+Stripe.api_version = '2026-11-18.endive'
 ConfigHelper.check_env!
 
 # For sample support and debugging, not required for production:
@@ -14,7 +15,6 @@ Stripe.set_app_info(
   version: '0.0.2',
   url: 'https://github.com/stripe-samples'
 )
-Stripe.api_version = '2020-08-27'
 # Don't put any keys in code. Use an environment variable (as shown
 # here) or secrets vault to supply keys to your integration.
 #
@@ -55,7 +55,7 @@ post '/create-payment-intent' do
   payment_method_type = data['paymentMethodType']
   currency = data['currency']
   params = {
-    payment_method_types: payment_method_type == "link" ? ["link", "card"] : [payment_method_type],
+    allowed_payment_method_types: payment_method_type == "link" ? ["link", "card"] : [payment_method_type],
     amount: 5999, # Charge the customer 59.99 in the given currency.
     currency: currency
   }

@@ -3,7 +3,7 @@ require_once 'shared.php';
 
 try {
   $paymentIntent = $stripe->paymentIntents->create([
-    'payment_method_types' => ['p24'],
+    'allowed_payment_method_types' => ['p24'],
     'amount' => 1999,
     'currency' => 'eur',
   ]);
@@ -36,7 +36,7 @@ try {
     <script>
       document.addEventListener('DOMContentLoaded', async () => {
         const stripe = Stripe('<?= $_ENV["STRIPE_PUBLISHABLE_KEY"]; ?>', {
-          apiVersion: '2020-08-27',
+          apiVersion: '2026-11-18.endive',
         });
 
         const elements = stripe.elements();

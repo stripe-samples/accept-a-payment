@@ -3,7 +3,7 @@ require_once 'shared.php';
 
 try {
   $paymentIntent = $stripe->paymentIntents->create([
-    'payment_method_types' => ['link', 'card'],
+    'allowed_payment_method_types' => ['link', 'card'],
     'amount' => 1999,
     'currency' => 'usd',
   ]);

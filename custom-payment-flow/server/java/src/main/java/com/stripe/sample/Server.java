@@ -19,6 +19,7 @@ import com.stripe.model.PaymentIntent;
 import com.stripe.exception.*;
 import com.stripe.net.Webhook;
 import com.stripe.param.PaymentIntentCreateParams;
+import com.stripe.param.PaymentIntentCreateParams.AllowedPaymentMethodType;
 
 import io.github.cdimascio.dotenv.Dotenv;
 
@@ -27,12 +28,12 @@ public class Server {
 
     static class CreatePaymentRequest {
         @SerializedName("paymentMethodType")
-        String paymentMethodType;
+        AllowedPaymentMethodType paymentMethodType;
 
         @SerializedName("currency")
         String currency;
 
-        public String getPaymentMethodType() {
+        public AllowedPaymentMethodType getPaymentMethodType() {
             return paymentMethodType;
         }
 
@@ -100,22 +101,25 @@ public class Server {
             response.type("application/json");
 
             CreatePaymentRequest postBody = gson.fromJson(request.body(), CreatePaymentRequest.class);
+            if (postBody == null || postBody.getPaymentMethodType() == null) {
+                response.status(400);
+                return gson.toJson(new FailureResponse("Select a supported payment method."));
+            }
 
             PaymentIntentCreateParams.Builder paramsBuilder = new PaymentIntentCreateParams
               .Builder()
-              .addPaymentMethodType(postBody.getPaymentMethodType())
+              .addAllowedPaymentMethodType(postBody.getPaymentMethodType())
               .setCurrency(postBody.getCurrency())
               .setAmount(5999L);
 
-             if(postBody.getPaymentMethodType().equals("link")){
-                paramsBuilder.addPaymentMethodType("card");
-                paramsBuilder.addPaymentMethodType("link");
-             }
+            if (postBody.getPaymentMethodType() == AllowedPaymentMethodType.LINK) {
+                paramsBuilder.addAllowedPaymentMethodType(AllowedPaymentMethodType.CARD);
+            }
 
             // If this is for an ACSS payment, we add payment_method_options to create
             // the Mandate.
             System.out.println(postBody.getPaymentMethodType());
-            if(postBody.getPaymentMethodType().equals("acss_debit")) {
+            if (postBody.getPaymentMethodType() == AllowedPaymentMethodType.ACSS_DEBIT) {
                 paramsBuilder.setPaymentMethodOptions(
                     PaymentIntentCreateParams.PaymentMethodOptions
                       .builder()

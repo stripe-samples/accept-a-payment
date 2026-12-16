@@ -12,7 +12,7 @@ const calculateTax = false;
 // See https://docs.stripe.com/keys-best-practices and find your
 // keys at https://dashboard.stripe.com/apikeys.
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: '2023-10-16',
+  apiVersion: '2026-11-18.endive',
   appInfo: {
     // For sample support and debugging, not required for production:
     name: 'stripe-samples/accept-a-payment/custom-payment-flow',
@@ -93,7 +93,7 @@ app.post('/create-payment-intent', async (req, res) => {
   if (calculateTax) {
     let taxCalculation = await calculate_tax(orderAmount, currency)
     params = {
-      payment_method_types: paymentMethodType === 'link' ? ['link', 'card'] : [paymentMethodType],
+      allowed_payment_method_types: paymentMethodType === 'link' ? ['link', 'card'] : [paymentMethodType],
       amount: taxCalculation.amount_total,
       currency: currency,
       metadata: { tax_calculation: taxCalculation.id }
@@ -101,7 +101,7 @@ app.post('/create-payment-intent', async (req, res) => {
   }
   else {
     params = {
-      payment_method_types: paymentMethodType === 'link' ? ['link', 'card'] : [paymentMethodType],
+      allowed_payment_method_types: paymentMethodType === 'link' ? ['link', 'card'] : [paymentMethodType],
       amount: orderAmount,
       currency: currency,
     }

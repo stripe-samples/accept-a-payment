@@ -4,7 +4,7 @@ A Go standard library server implementation.
 
 ## Requirements
 
-- Go >= 1.22
+- Go >= 1.24
 
 ## How to run
 

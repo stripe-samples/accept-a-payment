@@ -15,7 +15,7 @@ stripe.set_app_info(
     version='0.0.2',
     url='https://github.com/stripe-samples')
 
-stripe.api_version = '2023-10-16'
+stripe.api_version = '2026-11-18.endive'
 # Don't put any keys in code. Use an environment variable (as shown
 # here) or secrets vault to supply keys to your integration.
 #
@@ -86,7 +86,7 @@ def create_payment():
     if calcuateTax:
         taxCalculation = calculate_tax(orderAmount, currency)
         params = {
-            'payment_method_types': formatted_payment_method_type,
+            'allowed_payment_method_types': formatted_payment_method_type,
             'amount': taxCalculation['amount_total'],
             'currency': currency,
             "metadata": {
@@ -95,7 +95,7 @@ def create_payment():
         } 
     else:
         params = {
-            'payment_method_types': formatted_payment_method_type,
+            'allowed_payment_method_types': formatted_payment_method_type,
             'amount': orderAmount,
             'currency': currency
         }

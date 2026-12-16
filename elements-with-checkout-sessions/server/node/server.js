@@ -16,6 +16,7 @@ app.use(
 
 // Don't put any keys in code. See https://docs.stripe.com/keys-best-practices.
 const client = require("stripe")(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2026-11-18.endive",
   appInfo: { // For sample support and debugging, not required for production:
     name: "stripe-samples/accept-a-payment/elements-with-checkout-sessions",
     version: "0.0.2",

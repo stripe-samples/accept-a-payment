@@ -34,7 +34,7 @@ stripe.set_app_info(
 # See https://docs.stripe.com/keys-best-practices and find your
 # keys at https://dashboard.stripe.com/apikeys.
 stripe.api_key = os.getenv('STRIPE_SECRET_KEY')
-stripe.api_version = '2020-08-27'
+stripe.api_version = '2026-11-18.endive'
 
 static_dir = str(os.path.abspath(os.path.join(
     __file__, "..", os.getenv("STATIC_DIR"))))
@@ -51,7 +51,7 @@ def get_example():
 def get_checkout_session():
     id = request.args.get('sessionId')
     checkout_session = stripe.checkout.Session.retrieve(id)
-    return jsonify(checkout_session)
+    return jsonify(checkout_session.to_dict())
 
 
 @app.route('/create-checkout-session', methods=['POST'])

@@ -62,5 +62,5 @@ DOMAIN=http://localhost:4242</pre>
 // keys at https://dashboard.stripe.com/apikeys.
 $stripe = new \Stripe\StripeClient([
   'api_key' => $_ENV['STRIPE_SECRET_KEY'],
-  'stripe_version' => '2020-08-27',
+  'stripe_version' => '2026-11-18.endive',
 ]);

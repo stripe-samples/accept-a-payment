@@ -21,6 +21,7 @@ stripe.set_app_info(
 
 client = stripe.StripeClient(
     os.environ.get('STRIPE_SECRET_KEY'),
+    stripe_version='2026-11-18.endive',
 )
 
 static_dir = os.environ.get('STATIC_DIR', '../../client/html')
