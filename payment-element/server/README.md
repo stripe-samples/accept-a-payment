@@ -14,4 +14,3 @@ in the directory on how to run.
 - [Java (Spark)](java/README.md)
 - [Dotnet](dotnet/README.md)
 - [Typescript (Node)](node-typescript/README.md)
-- [PHP (Slim)](php-slim/README.md)

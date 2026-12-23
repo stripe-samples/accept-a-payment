@@ -41,7 +41,6 @@ Pick a server:
 - [php](./server/php)
 - [python](./server/python)
 - [ruby](./server/ruby)
-- [php-slim](./server/php-slim)
 
 Pick a client:
 
